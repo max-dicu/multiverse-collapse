@@ -3,10 +3,10 @@
 (function () {
   const T = THREE, U = window.MU, P = MX.P;
   const KEY = 'multiverse-v1';
-  const S = MX.load(KEY, { ch: 0, done: [], ab: {}, best: {}, playT: 0, vol: 1, won: false, deaths: 0 });
+  const S = MX.load(KEY, { ch: 0, done: [], ab: {}, best: {}, playT: 0, vol: 1, won: false, deaths: 0, skin: 'std', skins: [], stars: 0 });
   const G = (window.MV = { S, state: 'menu', where: 'nexus', L: null, u: null, shards: [], got: 0, hearts: 3, inv: 0, chasers: [], shots: [], cds: {}, boss: null });
   const save = () => MX.save(KEY, S); G.save = save;
-  const maxHearts = () => 3 + (S.ab.heart || 0);
+  const maxHearts = () => 3 + (S.ab.heart || 0) + Math.min(2, Math.floor((S.stars || 0) / 300));
   const NR = 30;
 
   // ---------- Nexus ----------
@@ -99,16 +99,19 @@
 
   // ---------- Start / Schleife ----------
   buildNexus();
-  G.start = () => { document.getElementById('menu').style.display = 'none'; G.state = 'play'; MX.vol = S.vol; MX.audio(); hero = MX.human({ skin: '#f0c8a0', top: '#6a3ad0', legs: '#1a1a3a', hair: '#4a2a14' }); MX.scene.add(hero.root); const l = MX.label('Maxi', '#c0a0ff', 0.8); l.position.y = 2.7; hero.root.add(l); G.hearts = maxHearts();
+  G.start = () => { document.getElementById('menu').style.display = 'none'; G.state = 'play'; MX.vol = S.vol; MX.audio(); buildHero(); if (window.MXNet) MXNet.show(true); G.hearts = maxHearts();
     toNexus(S.playT ? null : ['🌀 DER NEXUS', 'Der Multiversum-Kern bricht! Splitter sind in 8 Universen gefallen. Geh durch das gelbe Portal.']); };
   let hero = null;
+  const BASE = { skin: '#f0c8a0', top: '#6a3ad0', legs: '#1a1a3a', hair: '#4a2a14' }; const look = () => (window.MXA ? MXA.look(BASE, S.skin) : BASE);
+  function buildHero() { if (hero) MX.scene.remove(hero.root); hero = MX.human(look()); MX.scene.add(hero.root); const l = MX.label('Maxi', '#c0a0ff', 0.8); l.position.y = 2.7; hero.root.add(l); }
   G.update = (dt) => {
     if (core) { core.rotation.y += dt * 0.3; core.rings.forEach((r, k) => { r.rotation.y += dt * (0.4 + k * 0.3); r.rotation.z += dt * 0.2; }); const cr = S.ch / 8; core.material = MX.mat(S.won ? '#ffd84a' : cr > 0.6 ? '#ff6aa0' : '#c0a0ff', { em: S.won ? '#aa7a00' : '#6a2aff' }); core.position.x = !S.won && S.ch >= 8 ? Math.sin(performance.now() / 40) * 0.08 : 0; }
-    portals.forEach((p) => { p.ring.rotation.z += dt * 0.6; });
+    portals.forEach((p) => { p.ring.rotation.z += dt * 0.6; }); if (window.MXNet) MXNet.update(dt, G.state === 'play');
     if (G.state !== 'play') { MX.cam.yaw += dt * 0.06; MX.updateCam({ x: 0, y: 2, z: 0 }, dt); return; }
     S.playT += dt; G.inv = Math.max(0, G.inv - dt); for (const k in G.cds) G.cds[k] = Math.max(0, G.cds[k] - dt); G.sprintT = Math.max(0, (G.sprintT || 0) - dt);
     if (MX.hit('Space')) jump(); if (MX.jumpReq && !P.ground) { MX.jumpReq = false; jump(); } if (MX.hit('ShiftLeft') || MX.hit('ShiftRight')) sprint(); if (MX.hit('KeyF')) flash(); if (MX.hit('KeyE') && G.boss) fire();
     if (P.ground) G.dj = false;
+    if (window.MXNet && MXNet.near && G.hearts > 0 && G.hearts < maxHearts()) { G.regT = (G.regT || 0) + dt; if (G.regT > 20) { G.regT = 0; G.hearts++; MX.toast('👥 Teamwork: +1 ❤'); MX.sfx.coin(); } } else G.regT = 0;
     MX.movePlayer(dt, { lock: MX.uiOpen, mul: (S.ab.glide ? 1.2 : 1) * (G.sprintT > 0 ? 1.7 : 1) });
     if (G.where === 'nexus') { if (P.y < -15) { P.x = 0; P.z = 10; P.y = 0; P.vy = 0; }
       for (const p of portals) { if (Math.hypot(P.x - p.x, P.z - p.z) < 1.8) { const open = p.i <= S.ch || S.done.includes(p.u.id); if (open && S.ch < 9 || S.done.includes(p.u.id)) { enter(p.u); break; } else if (!G.lockMsg) { G.lockMsg = 2; MX.toast('🔒 Erst das vorherige Universum retten!'); } } }
@@ -119,6 +122,12 @@
     if (hero) { hero.root.position.set(P.x, P.y, P.z); hero.root.rotation.y = P.yaw; hero.anim(dt, P.sp, !P.ground); hero.root.visible = G.inv > 0 ? Math.floor(performance.now() / 90) % 2 === 0 : true; }
     drawHud(); syncBtns(); MX.updateCam({ x: P.x, y: P.y, z: P.z }, dt); if (G.where === 'level' && G.L && !G.L.void) { const c = MX.camera.position; c.x = MX.clamp(c.x, -27.3, 27.3); c.z = MX.clamp(c.z, -27.3, 27.3); }
     G.saveT = (G.saveT || 0) + dt; if (G.saveT > 10) { G.saveT = 0; save(); } };
+  // ---------- Online + Adventskalender ----------
+  if (window.MXNet) MXNet.setup({ game: 'multi', bonusText: 'wer im selben Universum nah beieinander ist, bekommt alle 20 s ein Herz zurück',
+    self: () => (G.state === 'play' && hero ? { x: P.x, y: P.y, z: P.z, yaw: P.yaw, sp: P.sp, air: !P.ground, pv: hero.punch } : null),
+    look, zone: () => (G.where === 'level' && G.u ? 'u-' + G.u.id : 'nexus'), info: () => (S.won ? '🏆' : 'Kap. ' + Math.min(9, S.ch + 1)) + (G.where === 'level' && G.u ? ' · ' + G.u.n : ' · Nexus') });
+  if (window.MXA) { const A = MXA.setup({ key: 'multiverse', title: 'MULTIVERSUM-ADVENT', S, save, coinName: 'Sterne', coinIcon: '⭐', coinDesc: 'Je 300 Sterne = 1 Extra-Herz (bis +2).', coins: (d) => 20 + d * 5 + (d === 6 ? 60 : d === 20 ? 120 : 0), getCoins: () => S.stars || 0, addCoins: (n) => { S.stars = (S.stars || 0) + n; }, onSkin: () => { if (hero) buildHero(); }, col: ['#1a0a3a', '#c0a0ff', '#ff6aa0'], deco: ['🎄', '🌀', '⭐'] });
+    if (A) { const b = A.button('🎄 Adventskalender'); b.style.cssText = 'background:linear-gradient(135deg,#1a8a4a,#d8202a);color:#fff;position:relative'; const row = document.querySelector('#menu .row'); if (row) row.appendChild(b); if (window.MXNet) MXNet.addEl(A.button('🎄')); } }
   addEventListener('beforeunload', save);
   G.reset = () => { localStorage.removeItem(KEY); location.reload(); };
 })();

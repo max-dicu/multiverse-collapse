@@ -25,13 +25,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0a0618;touch-action:n
   <p>Der Kern des Multiversums bricht. Seine Splitter sind in 8 Universen gefallen – Winter, Supermarkt, Freizeitpark, Ryokan, Eis, Weltall, Schule und Küche. Rette jedes Universum, sammle neue Fähigkeiten und stell dich in Kapitel 9 dem RISS.</p>
   <div class="row"><button id="play">▶ SPIELEN</button><button id="reset" class="alt" style="display:none">🗑️ Neu anfangen</button></div>
   <small id="saveInfo"></small>
-  <small>Maxi D Studio · Speicherstand nur in diesem Browser · Einzelspieler</small>
+  <small>Maxi D Studio · 👥 Online mit Freunden oder allen spielen (im Spiel links) · Speicherstand in diesem Browser</small>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="js/mx.js?v=1"></script>
+<script src="js/net.js?v=1"></script>
+<script src="advent-core.js?v=20261202p"></script>
+<script src="js/advent.js?v=1"></script>
 <script src="js/universes.js?v=1"></script>
 <script>MX.init({ sky: '#0a0618', fog: '#0a0618', fogNear: 50, fogFar: 220, hemiTop: '#c0b0ff', hemiBot: '#302050', hemi: 0.85, sun: 0.8 });</script>
-<script src="js/game.js?v=2"></script>
+<script src="js/game.js?v=3"></script>
 <script>
 (function () {
   const S = MV.S, has = S.playT > 0;
