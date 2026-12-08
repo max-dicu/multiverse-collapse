@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>MAXI: Multiverse Collapse</title>
+<meta name="description" content="Maxi D Studio: Nexus mit 8 Portalen in die Universen der Maxi-D-Spiele, 9 Kapitel, Endboss Der Riss.">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0618;touch-action:none;-webkit-user-select:none;user-select:none;font-family:'Baloo 2',system-ui,Arial,sans-serif}
+#menu{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at 50% 35%,rgba(90,40,180,.45),rgba(4,2,12,.9));color:#fff;text-align:center;padding:16px}
+#menu h1{margin:0;font-family:Bangers,Impact,sans-serif;font-size:clamp(40px,8.5vw,100px);letter-spacing:3px;color:#c0a0ff;text-shadow:0 6px 0 #10061e,0 0 40px rgba(160,100,255,.55);line-height:.95}
+#menu h1 span{color:#ffd84a}
+#menu p{max-width:640px;margin:0;color:#ddd0ff;font-size:16px}
+#menu .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#menu button{font:800 20px system-ui,Arial;padding:13px 30px;border-radius:16px;border:0;cursor:pointer;background:linear-gradient(#ffd84a,#e8a020);color:#2a1a00;box-shadow:0 5px 0 #8a5a00}
+#menu button.alt{background:linear-gradient(#5a4a8a,#3a2a6a);color:#fff;box-shadow:0 5px 0 #1a0a3a;font-size:16px}
+#menu small{color:#9a8ac0}
+</style>
+</head>
+<body>
+<div id="menu">
+  <h1><span>MAXI:</span><br>MULTIVERSE COLLAPSE</h1>
+  <p>Der Kern des Multiversums bricht. Seine Splitter sind in 8 Universen gefallen – Winter, Supermarkt, Freizeitpark, Ryokan, Eis, Weltall, Schule und Küche. Rette jedes Universum, sammle neue Fähigkeiten und stell dich in Kapitel 9 dem RISS.</p>
+  <div class="row"><button id="play">▶ SPIELEN</button><button id="reset" class="alt" style="display:none">🗑️ Neu anfangen</button></div>
+  <small id="saveInfo"></small>
+  <small>Maxi D Studio · Speicherstand nur in diesem Browser · Einzelspieler</small>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/mx.js?v=1"></script>
+<script src="js/universes.js?v=1"></script>
+<script>MX.init({ sky: '#0a0618', fog: '#0a0618', fogNear: 50, fogFar: 220, hemiTop: '#c0b0ff', hemiBot: '#302050', hemi: 0.85, sun: 0.8 });</script>
+<script src="js/game.js?v=2"></script>
+<script>
+(function () {
+  const S = MV.S, has = S.playT > 0;
+  document.getElementById('saveInfo').textContent = has ? '💾 ' + (S.won ? 'Multiversum gerettet' : 'Kapitel ' + Math.min(9, S.ch + 1) + '/9') + ' · ' + S.done.length + '/8 Universen' : '';
+  if (has) { document.getElementById('play').textContent = '▶ WEITERSPIELEN'; document.getElementById('reset').style.display = ''; }
+  document.getElementById('play').onclick = () => MV.start();
+  const r = document.getElementById('reset'); r.onclick = () => { if (r.dataset.s) MV.reset(); else { r.dataset.s = 1; r.textContent = '⚠️ Sicher? Nochmal tippen'; } };
+  MX.start((dt) => MV.update(dt));
+})();
+</script>
+<script src="feste.js"></script><script>try{FESTE.start({menu:'#menu'})}catch(e){}</script>
+</body>
+</html>
